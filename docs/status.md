@@ -5,9 +5,12 @@
 
 ## Current Status
 
-▶️ **NEXT SESSION:** Prod runs **`0.14.0`** (shipped 2026-11-05: Python 3.15.2, Redis 8.10.3, `anthropic`
-2.3, `python-dateutil` 4.0.0). **On `main`, NOT deployed:** #599 (runbook only) and #601 and #603 (the
-pre-deploy dump). Those two take effect at the next release's run, because the workflow comes from the
+▶️ **NEXT SESSION:** **#622 first**: `infra/test.sh` can't build its venv on the VM since #611 put
+`ansible-core` at 2.22, which needs Python 3.13 (the VM has 3.12). Pin back to 2.21 and copy droplet-infra
+#16's Dependabot ignore. Prod runs **`0.14.0`** (shipped 2026-11-05: Python 3.15.2, Redis 8.10.3, `anthropic`
+2.3, `python-dateutil` 4.0.0). **On `main`, NOT deployed:** #599 (runbook only), #601 and #603 (the
+pre-deploy dump), and the 2026-11-16 and 2026-11-30 Dependabot rounds (gunicorn **27**, pypdf **7**,
+`anthropic` 2.14, Redis client 8.2, below). Those two take effect at the next release's run, because the workflow comes from the
 tag, so **check that log still shows `backup ok` at about 50 KB**. Nothing needs a release yet.
 ⏳ **Sean to try in production:** Ask or a month read, the first real production run of `anthropic` 2.3,
 which `/healthz` can't show, and whether the push arrived and landed on the strip. **No issue is ready
@@ -16,7 +19,7 @@ fixable CRITICALs is the lesson of 2026-11-04; #500 (Postgres) waits for Sean to
 stays date-parked until about December. **Sean's calls, 2026-11-05: DigitalOcean's backups stay off for
 now, and the rebuild rehearsal is "a later date"**, with no issue and no date. Don't propose either as
 next work, but the off-server copy is still only the VM, and RUNBOOK §8 has still never been run.
-**No Dependabot PRs are open.**
+**No Dependabot PRs are open** (2026-11-30); expect pypdf 7.1.1 → 7.2.0 next Monday.
 ⚠️ **pytest is held at 9.1.1 (#588)** until an xdist release after 3.8.0: then remove the pin's comment and
 the ignore in `.github/dependabot.yml`, and let `test_xdist_grouping.py` decide. The 26.04 rebuild has no
 issue and no date, and its base now belongs to `droplet-infra`.
@@ -34,6 +37,39 @@ required status check** (re-checked 2026-10-23). **Before a batch of LXD runs, w
 on his Mac, and each run is about 5 minutes of load. **Cross-project items (Sean's call, 2026-10-30):**
 an action another repo must take is a `cross-repo` issue in **that** repo; a shared VM/droplet change
 is an entry in `personal-vault/infra/CHANGES.md`. No more handoff notes.
+
+### The 2026-11-30 session: a Dependabot round, and a pypdf test that named itself by random bytes
+
+| PR | Issue | |
+|---|---|---|
+| #614 | (Dependabot) | `claude-code-action` 1.0.284 |
+| #616 | (Dependabot) | gunicorn 27.0.1 |
+| #618 | (Dependabot) | `anthropic` 2.14, Redis client 8.2, resend 2.56, pydantic 2.14.4, ruff 0.17.6, infra's packaging and PyYAML |
+| #621 | #620 | pypdf 7.1.1, replacing #617, and fixed ids on the PDF refusal cases |
+| this PR | #623 | this record |
+
+Also on `main` since 2026-11-05, merged between sessions: #611 (`anthropic` 2.8, ruff, pydantic, resend,
+click, **`ansible-core` 2.22**) and #607 (actions). #619 closed as a subset of #618. Sean approved the merges.
+
+- 🛑 **pypdf 7 salts an encrypted PDF, so `make_pdf(password=...)` is no longer deterministic.**
+  `test_a_pdf_the_model_must_never_see_is_refused` had no `ids=`, so pytest named each case by its bytes,
+  each xdist worker collected a different name, and the run aborted at collection (`Different tests were
+  collected between gw0 and gw2`). Measured: 6.21.4 gives identical bytes for both a plain and an encrypted
+  PDF, and 7.1.1 differs for the encrypted one. Removing the `ids=` again reproduces CI's error. **Any
+  parametrize over a value built at collection time needs explicit `ids=`**: the same class as
+  `TEST_PREFIX` in an id.
+- **`check_pdf` behaves the same on 7.1.1:** a password lock raises `FileNotDecryptedError`, a malformed
+  file `PdfStreamError`, and an owner-only lock still opens. It's the app's only pypdf call.
+- **gunicorn 27** rejects more malformed requests (a `Transfer-Encoding` not ending `chunked` is now 400).
+  Nginx fronts it. `--no-control-socket` (#498) still exists. The rebuilt dev stack serves on 27.0.1.
+- **`anthropic` 2.8 → 2.14** marks Claude Opus 4.5 deprecated; the app uses `claude-haiku-4-5` and
+  `claude-sonnet-5`. Not checked against the real API this session. Mocked seams can't tell.
+- 🛑 **Found during the wrap: #611 broke `infra/test.sh` on the VM (#622).** `ansible-core` 2.22 needs
+  Python 3.13, and pip on the VM's 3.12 offers nothing past 2.21.7rc1. No CI job runs it, so nothing went red.
+  Seen through `personal-vault/infra/CHANGES.md`'s 2026-11-23 entry, where droplet-infra had already held it
+  back. Look in the sibling repo first, again.
+- **Prep notes for the next release:** CHANGELOG has an entry only for pypdf (#620). gunicorn 27, `anthropic`
+  2.8 → 2.14, the Redis client 8.2 and ansible-core (once #622 settles it) still need lines.
 
 ### The 2026-11-05 session: 0.14.0 shipped, the rebuild steps corrected, and a dump that could fail silently
 

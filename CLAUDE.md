@@ -318,8 +318,10 @@ standing decisions are in [`docs/status.md`](docs/status.md) (older sessions in
 `docs/status-archive.md`). ⚠️ **It lags `main` by construction** — reconcile against `git log`
 and `gh issue list` at the start of every session.
 
-- ▶️ **On `main`, not yet deployed:** #599 (runbook only), and **#601 and #603** (a failed or unfinished
-  pre-deploy dump stops the deploy; check the next release's log still shows `backup ok` at about 50 KB).
+- ▶️ **On `main`, not yet deployed:** #599 (runbook only), **#601 and #603** (a failed or unfinished
+  pre-deploy dump stops the deploy; check the next release's log still shows `backup ok` at about 50 KB),
+  and two Dependabot rounds: gunicorn **27**, pypdf **7** (#620), `anthropic` 2.14. **#622 is next:**
+  `ansible-core` 2.22 broke `infra/test.sh` on the VM's Python 3.12.
   ⚠️ **pytest is held at 9.1.1 (#588)** until an xdist release after 3.8.0. Cutting the next release
   is Sean's call, with no deadline. **NEXT UP** is in `docs/status.md`
 - ✅ **Prod runs `0.14.0`, shipped 2026-11-05.** ⏳ **Not yet checked by Sean:** Ask or a month read in
