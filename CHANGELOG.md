@@ -8,6 +8,13 @@ this project uses the `0.x` versioning scheme described in
 
 ## [Unreleased]
 
+### Changed
+
+- **pypdf 7.1.1**, the library that checks an uploaded PDF statement's page count
+  and lock before the model reads it. It behaves the same for the app. A test
+  named its cases by the PDF's bytes, which pypdf 7 makes random for a locked
+  file, so the cases now have fixed names. No visible change. (#620)
+
 ### Fixed
 
 - **A failed database dump now stops the deploy.** The dump taken before each deploy
