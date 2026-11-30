@@ -940,7 +940,9 @@ def test_a_pdf_locked_only_against_printing_still_opens():
     (make_pdf(pages=MAX_PDF_PAGES + 1), f"more than {MAX_PDF_PAGES} pages"),
     (make_pdf(password="secret"), "could not be read"),
     (b"%PDF-1.7\nnot really a pdf at all", "could not be read"),
-])
+], ids=["too-many-pages", "password-locked", "malformed"])
+# Fixed ids (#620): pypdf 7 salts an encrypted PDF, so an id built from the
+# bytes differs on every xdist worker and the whole run aborts at collection.
 def test_a_pdf_the_model_must_never_see_is_refused(raw, said):
     with pytest.raises(StatementError, match=said):
         check_pdf(raw)
