@@ -10,6 +10,16 @@ this project uses the `0.x` versioning scheme described in
 
 ### Changed
 
+- **Dependency updates since 0.14.0.** gunicorn 27, which refuses more malformed
+  requests (Nginx sits in front of it). Newer releases of the Anthropic SDK and the
+  Redis client, Redis 8.12, a rebuilt Python 3.15.2 base image, and `cryptography` 51
+  for the server tooling. No visible change. (#611, #616, #618, #625, #626, #629)
+- **The server tooling stays on ansible-core 2.21.** 2.22 needs Python 3.13, so it
+  couldn't install on the development VM or the Mac, both on 3.12, and the infra
+  test could no longer build. Dependabot now leaves 2.22 alone until they move, and
+  the app's weekly update no longer touches the tooling's pins. No visible change.
+  (#622)
+
 - **pypdf 7.1.1**, the library that checks an uploaded PDF statement's page count
   and lock before the model reads it. It behaves the same for the app. A test
   named its cases by the PDF's bytes, which pypdf 7 makes random for a locked
