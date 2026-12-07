@@ -6,6 +6,11 @@ updates:
   # arrive if something opens the PR, hence this file.
   - package-ecosystem: pip
     directory: "/"
+    # "/" scans subdirectories too, so without this it bumped infra/'s pins in the
+    # app's group as well (#611, #628, #629), ignoring the /infra entry's rules
+    # below. droplet-infra excludes it the same way (its #16).
+    exclude-paths:
+      - "infra/**"
     schedule:
       interval: weekly
       day: monday
@@ -31,6 +36,12 @@ updates:
       interval: weekly
       day: monday
     labels: ["dependencies"]
+    # #622: ansible-core 2.22 needs Python 3.13, and the VM that runs
+    # infra/test.sh (and the Mac's Homebrew Python for the production check)
+    # has 3.12. Lift this when both move past 3.12; droplet-infra holds the same.
+    ignore:
+      - dependency-name: ansible-core
+        versions: [">=2.22"]
     groups:
       infra-minor-and-patch:
         update-types: ["minor", "patch"]
