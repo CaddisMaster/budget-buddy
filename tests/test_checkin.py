@@ -186,3 +186,17 @@ def test_accounts_page_shows_last_checkin_column(client_a, users):
     assert resp.status_code == 200
     assert b"Last check-in" in resp.data
     assert b"Never" in resp.data  # seeded account has never been checked in
+
+
+def test_a_card_check_in_asks_for_what_you_owe(client_a, users):
+    """#610: on a card the number entered is the debt, and the field says so.
+    A bank account keeps its own wording."""
+    uid = users["a"]["id"]
+    card = create_account(uid, "checkin-copy-visa", account_type="Credit Card")
+    bank = create_account(uid, "checkin-copy-bank")
+    card_form = client_a.get(f"/accounts/{card}/checkin", headers=HX).get_data(as_text=True)
+    bank_form = client_a.get(f"/accounts/{bank}/checkin", headers=HX).get_data(as_text=True)
+    assert 'placeholder="Card says you owe…"' in card_form
+    assert 'placeholder="Bank says…"' not in card_form
+    assert 'placeholder="Bank says…"' in bank_form
+    assert "you owe" not in bank_form
