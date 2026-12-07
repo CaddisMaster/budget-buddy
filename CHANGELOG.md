@@ -10,6 +10,13 @@ this project uses the `0.x` versioning scheme described in
 
 ### Changed
 
+- **The budget report grades each month against the budget you had then.** It used
+  to judge all six months against today's budget, so raising a budget in October
+  regraded September against a number that didn't exist yet. Each month now uses the
+  budget in effect at its end, a month with no budget set isn't graded, and a month
+  judged against a different budget from today's is marked with `*`: hover it to see
+  which. (#36)
+
 - **pypdf 7.1.1**, the library that checks an uploaded PDF statement's page count
   and lock before the model reads it. It behaves the same for the app. A test
   named its cases by the PDF's bytes, which pypdf 7 makes random for a locked

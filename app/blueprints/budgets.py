@@ -234,20 +234,61 @@ def _report_months(today=None):
     return list(reversed(recent_months(7, today)[1:]))
 
 
-def build_budget_report(months, spend_rows, saved_budgets):
+def _month_end(month):
+    """The first instant after 'YYYY-MM': midnight on the 1st of the next month."""
+    year, mon = (int(part) for part in month.split('-'))
+    return datetime(year + mon // 12, mon % 12 + 1, 1)
+
+
+def budgets_in_effect(months, history_rows):
+    """Which budget each category had at the END of each month (#36). Pure.
+
+    history_rows: (category_id, amount, changed_at) from budget_history, oldest
+    first. amount None = cleared. Returns {category_id: {month: amount or None}}.
+
+    A month takes the latest change made before the next month began, so a
+    budget changed on the 15th grades that whole month. A month with no change
+    at or before its end is None: NOT graded, deliberately not "today's amount".
+    Migration 22 seeded one row per budget at its created_at, so every budget
+    that ever existed is in the log, and no row means none had been set yet.
+    """
+    changes = {}
+    for category_id, amount, changed_at in history_rows:
+        changes.setdefault(category_id, []).append((changed_at, amount))
+
+    in_effect = {}
+    for category_id, log in changes.items():
+        per_month = {}
+        for month in months:
+            end = _month_end(month)
+            amount = None
+            for changed_at, logged in log:
+                if changed_at >= end:
+                    break
+                amount = logged
+            per_month[month] = float(amount) if amount is not None else None
+        in_effect[category_id] = per_month
+    return in_effect
+
+
+def build_budget_report(months, spend_rows, saved_budgets, month_budgets):
     """Derive the budget-report grid: per category, a dense cell per month
-    (zero-filled), a hit/miss verdict against the CURRENT saved budget (budgets
-    keep no history), a streak of consecutive recent verdicts, and a 3-vs-3
-    month trend. Pure — no DB, no clock.
+    (zero-filled), a hit/miss verdict against the budget IN EFFECT THAT MONTH
+    (#36), a streak of consecutive recent verdicts, and a 3-vs-3 month trend.
+    Pure — no DB, no clock.
 
     months:        ['YYYY-MM', ...] oldest -> newest.
     spend_rows:    iterable of (category_id, name, 'YYYY-MM', total) — sparse.
-    saved_budgets: {category_id: amount}.
+    saved_budgets: {category_id: amount}, today's budgets. Shown in the Budget
+                   column, and a cell judged against a different amount is
+                   flagged `past_budget`.
+    month_budgets: budgets_in_effect()'s {category_id: {month: amount or None}}.
+                   A month with None is not graded.
 
-    Only categories with spend in the window appear: grading against a saved
-    budget nobody spent against is vacuous, and only explicitly saved budgets
-    grade at all (the suggested budget IS the window's average — grading
-    against it would be circular).
+    Only categories with spend in the window appear: grading against a budget
+    nobody spent against is vacuous, and only explicitly saved budgets grade
+    at all (the suggested budget IS the window's average — grading against it
+    would be circular).
     """
     by_cat = {}
     for cid, name, month, total in spend_rows:
@@ -258,17 +299,24 @@ def build_budget_report(months, spend_rows, saved_budgets):
     for cid, entry in by_cat.items():
         budget = saved_budgets.get(cid)
         budget = float(budget) if budget is not None else None
+        then = month_budgets.get(cid, {})
         cells = []
         for month in months:
             spent = round(entry["spent"].get(month, 0.0), 2)
+            budget_then = then.get(month)
             verdict = None
-            if budget is not None:
-                verdict = 'hit' if spent <= budget else 'miss'
-            cells.append({"month": month, "spent": spent, "verdict": verdict})
+            if budget_then is not None:
+                verdict = 'hit' if spent <= budget_then else 'miss'
+            cells.append({"month": month, "spent": spent, "verdict": verdict,
+                          "budget": budget_then,
+                          "past_budget": budget_then is not None and budget_then != budget})
 
+        # Each month is judged against its own budget, so a streak runs across
+        # a budget change. A month with no budget ends it, and a row whose
+        # latest month has none shows no streak.
         streak = None
-        if budget is not None:
-            newest = cells[-1]["verdict"]
+        newest = cells[-1]["verdict"]
+        if newest is not None:
             length = 0
             for cell in reversed(cells):
                 if cell["verdict"] != newest:
@@ -293,6 +341,7 @@ def build_budget_report(months, spend_rows, saved_budgets):
             "category_id": cid,
             "name": entry["name"],
             "budget": budget,
+            "graded": any(c["verdict"] is not None for c in cells),
             "total": round(sum(c["spent"] for c in cells), 2),
             "cells": cells,
             "streak": streak,
@@ -300,7 +349,7 @@ def build_budget_report(months, spend_rows, saved_budgets):
                       "recent_avg": recent_avg, "prior_avg": prior_avg},
         })
 
-    rows.sort(key=lambda r: (r["budget"] is None, -r["total"], r["name"].lower()))
+    rows.sort(key=lambda r: (not r["graded"], -r["total"], r["name"].lower()))
     return {
         "months": months,
         "month_labels": [datetime.strptime(m, '%Y-%m').strftime('%b') for m in months],
@@ -335,7 +384,19 @@ def load_budget_report(user_id, today=None):
         cursor.execute("SELECT category_id, amount FROM budgets WHERE user_id = %s",
                        (user_id,))
         saved = {r.category_id: float(r.amount) for r in cursor.fetchall()}
-    return build_budget_report(months, spend_rows, saved)
+        # The whole log, not just the window: the budget in effect in the
+        # window's first month was usually set before it began, and
+        # budgets_in_effect() ignores anything after a month's end itself.
+        # `id` breaks a tie between two changes stamped in the same instant.
+        cursor.execute("""
+            SELECT category_id, amount, changed_at
+            FROM budget_history
+            WHERE user_id = %s
+            ORDER BY changed_at, id
+        """, (user_id,))
+        history = [(r.category_id, r.amount, r.changed_at) for r in cursor.fetchall()]
+    return build_budget_report(months, spend_rows, saved,
+                               budgets_in_effect(months, history))
 
 
 @bp.route('/budgets')
