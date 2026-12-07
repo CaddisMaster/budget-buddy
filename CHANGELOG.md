@@ -8,6 +8,8 @@ this project uses the `0.x` versioning scheme described in
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-07
+
 ### Changed
 
 - **A credit card check-in takes the amount you owe.** On a card, the number you
@@ -26,19 +28,19 @@ this project uses the `0.x` versioning scheme described in
   judged against a different budget from today's is marked with `*`: hover it to see
   which. (#36)
 - **Dependency updates since 0.14.0.** gunicorn 27, which refuses more malformed
-  requests (Nginx sits in front of it). Newer releases of the Anthropic SDK and the
-  Redis client, Redis 8.12, a rebuilt Python 3.15.2 base image, and `cryptography` 51
-  for the server tooling. No visible change. (#611, #616, #618, #625, #626, #629)
+  requests (Nginx sits in front of it). The Anthropic SDK 2.17 (checked against the
+  real API before release: Ask and the month read both work), the Redis client 8.2,
+  Redis 8.12, a rebuilt Python 3.15.2 base image, resend 2.56.3, and `cryptography` 51
+  for the server tooling. No visible change. (#611, #616, #618, #625, #626, #629, #636)
 - **The server tooling stays on ansible-core 2.21.** 2.22 needs Python 3.13, so it
   couldn't install on the development VM or the Mac, both on 3.12, and the infra
   test could no longer build. Dependabot now leaves 2.22 alone until they move, and
   the app's weekly update no longer touches the tooling's pins. No visible change.
   (#622)
-
-- **pypdf 7.1.1**, the library that checks an uploaded PDF statement's page count
+- **pypdf 7.2.0**, the library that checks an uploaded PDF statement's page count
   and lock before the model reads it. It behaves the same for the app. A test
   named its cases by the PDF's bytes, which pypdf 7 makes random for a locked
-  file, so the cases now have fixed names. No visible change. (#620)
+  file, so the cases now have fixed names. No visible change. (#620, #636)
 
 ### Fixed
 
@@ -2120,7 +2122,8 @@ lineage, most recent first:
 - **v9.0** — conversational transaction entry (first AI feature)
 - **v1–v8** — core CRUD and deployment, UI overhaul, multi-user authentication, blueprints and pytest, ownership guards, transfers and goals, smart budgets, HTMX inline CRUD and CI
 
-[Unreleased]: https://github.com/CaddisMaster/budget-buddy/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/CaddisMaster/budget-buddy/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/CaddisMaster/budget-buddy/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/CaddisMaster/budget-buddy/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/CaddisMaster/budget-buddy/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/CaddisMaster/budget-buddy/compare/v0.12.0...v0.13.0
