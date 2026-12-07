@@ -424,6 +424,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .c-actual { min-width: 8rem; }
 /* The report's per-month verdict, as a mark rather than a colour (#238). */
 .verdict-mark { font-weight: 700; margin-right: 0.25rem; }
+.past-budget-mark { font-size: 0.75em; vertical-align: super; margin-left: 0.1rem; opacity: 0.8; }
 
 /* #237 — History reads as a ledger.
    ⚠️ These column rules previously existed ONLY inside the mobile block, so on

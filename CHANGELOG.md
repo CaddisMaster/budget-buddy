@@ -10,6 +10,12 @@ this project uses the `0.x` versioning scheme described in
 
 ### Changed
 
+- **The budget report grades each month against the budget you had then.** It used
+  to judge all six months against today's budget, so raising a budget in October
+  regraded September against a number that didn't exist yet. Each month now uses the
+  budget in effect at its end, a month with no budget set isn't graded, and a month
+  judged against a different budget from today's is marked with `*`: hover it to see
+  which. (#36)
 - **Dependency updates since 0.14.0.** gunicorn 27, which refuses more malformed
   requests (Nginx sits in front of it). Newer releases of the Anthropic SDK and the
   Redis client, Redis 8.12, a rebuilt Python 3.15.2 base image, and `cryptography` 51

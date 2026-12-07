@@ -98,7 +98,7 @@ Full column lists and the reasoning behind each shape are in
 - `schedules` / `transfer_schedules` — recurring templates, **not ledger rows**; a runner
   materializes a real transaction per due date and advances `next_due`
 - `categories` (`kind` expense|income) · `budgets` (one monthly amount each) · `budget_history`
-  (append-only, nothing reads it yet)
+  (append-only; the budget report grades each past month from it, #36)
 - `account` — ⚠️ **singular, and its PK is `account_id`, not `id`**. Carries `credit_limit`/`apr`,
   and `number_last4` (#471: last four digits ONLY, learned from imports, unique per user)
 - `goals` · `users` · `transfer_group_seq`
