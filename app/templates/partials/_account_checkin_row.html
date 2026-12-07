@@ -7,8 +7,14 @@
   <div class="account-balance {% if account.balance >= 0 %}income{% else %}expense{% endif %}">
     App says ${{ account.balance|money }}
   </div>
+  {# #610: on a card the number entered is what you owe, minus sign or not. #}
+  {% if account.type == 'Credit Card' %}
+  <input type="number" name="actual_balance" step="0.01" required
+    placeholder="Card says you owe…" aria-label="Amount the card says you owe">
+  {% else %}
   <input type="number" name="actual_balance" step="0.01" required
     placeholder="Bank says…" aria-label="Actual bank balance">
+  {% endif %}
   <div class="account-actions row-actions">
     <button type="button" class="btn btn-sm btn-primary"
       hx-post="{{ url_for('accounts.checkin_account', account_id=account.account_id) }}" hx-include="closest .account-card"

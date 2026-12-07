@@ -182,6 +182,11 @@ def checkin_account(account_id):
     actual, error = parse_signed_amount(request.form.get('actual_balance'), 'Bank balance')
     if error:
         return render_template('partials/_account_checkin_row.html', account=account, error=error)
+    # #610: a card's statement shows what you owe as a plain number, so on a
+    # credit card the amount entered IS the debt, with or without a minus.
+    # Only check-in reads it this way; a card may still be in credit elsewhere.
+    if account.type == 'Credit Card':
+        actual = -abs(actual)
 
     today = date.today()
     with db_cursor(commit=True) as cursor:

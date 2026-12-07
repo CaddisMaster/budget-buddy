@@ -10,6 +10,11 @@ this project uses the `0.x` versioning scheme described in
 
 ### Changed
 
+- **A credit card check-in takes the amount you owe.** On a card, the number you
+  type when checking in is the balance owed, so `450` works without a minus sign
+  (`-450` still means the same). The field says "Card says you owe…" on a card.
+  Other accounts are unchanged. (#610)
+
 - **Commits and pull requests no longer carry Claude Code attribution.** The
   project's committed Claude Code settings turn it off, and `CLAUDE.md` states the
   rule. No visible change. (#613)
