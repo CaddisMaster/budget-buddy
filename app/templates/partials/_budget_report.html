@@ -4,9 +4,10 @@
 {% if report.rows %}
 <h2 style="margin-top:2rem;font-size:1.1rem">Budget report</h2>
 <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem">
-    Your last 6 complete months, judged <strong>vs each category's current budget</strong>
-    (budgets don't keep history). A cell marked &check; stayed under; one marked
-    &excl; went over.
+    Your last 6 complete months, each judged <strong>vs the budget in effect that month</strong>.
+    A cell marked &check; stayed under; one marked &excl; went over; a month with no budget
+    set isn't graded. <span class="past-budget-mark" aria-hidden="true">*</span> marks a month
+    judged against a different budget from today's: hover it to see which.
 </p>
 <div class="table-wrapper">
     <table class="budget-report">
@@ -21,11 +22,15 @@
             <td>{{ row.name }}</td>
             <td>{% if row.budget is not none %}${{ '%.0f'|format(row.budget) }}{% else %}<span style="color:var(--text-muted)">—</span>{% endif %}</td>
             {% for cell in row.cells %}
-            <td class="{% if cell.verdict == 'hit' %}report-hit{% elif cell.verdict == 'miss' %}report-miss{% endif %}"
-                {% if cell.verdict %}title="${{ cell.spent|money }} spent vs ${{ '%.0f'|format(row.budget) }} budget"{% endif %}>
-                {% if cell.verdict == 'hit' %}<span class="verdict-mark" aria-label="under budget">&check;</span>{% elif cell.verdict == 'miss' %}<span class="verdict-mark" aria-label="over budget">&excl;</span>{% endif %}${{ cell.spent|money }}</td>
+            {# #36: each month is graded against the budget in effect at its end.
+               data-* are the hooks tests/features/budget_report.feature reads. #}
+            <td data-month="{{ cell.month }}"
+                class="{% if cell.verdict == 'hit' %}report-hit{% elif cell.verdict == 'miss' %}report-miss{% endif %}"
+                {% if cell.verdict %}data-verdict="{{ cell.verdict }}" data-budget="{{ '%.2f'|format(cell.budget) }}"
+                title="${{ cell.spent|money }} spent vs ${{ '%.0f'|format(cell.budget) }} budget{% if cell.past_budget %} then{% endif %}"{% endif %}>
+                {% if cell.verdict == 'hit' %}<span class="verdict-mark" aria-label="under budget">&check;</span>{% elif cell.verdict == 'miss' %}<span class="verdict-mark" aria-label="over budget">&excl;</span>{% endif %}${{ cell.spent|money }}{% if cell.past_budget %}<span class="past-budget-mark" aria-label="judged against a past budget of ${{ '%.0f'|format(cell.budget) }}">*</span>{% endif %}</td>
             {% endfor %}
-            <td>{% if row.streak %}{{ row.streak.length }} mo {{ row.streak.kind }}{% else %}<span style="color:var(--text-muted)">— no budget —</span>{% endif %}</td>
+            <td>{% if row.streak %}{{ row.streak.length }} mo {{ row.streak.kind }}{% elif row.budget is none and not row.graded %}<span style="color:var(--text-muted)">— no budget —</span>{% else %}<span style="color:var(--text-muted)">—</span>{% endif %}</td>
             <td class="trend-{{ row.trend.direction }}">
                 {% if row.trend.direction == 'rising' %}&#9650; rising{% elif row.trend.direction == 'easing' %}&#9660; easing{% else %}&#8594; steady{% endif %}</td>
         </tr>

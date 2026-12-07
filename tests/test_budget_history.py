@@ -1,4 +1,6 @@
-"""v10.9 Budget history — the append-only writer (nothing reads it yet).
+"""v10.9 Budget history — the append-only writer. Its reader, the budget
+report's per-month grading (#36), is tested in test_budget_report.py and
+features/budget_report.feature.
 
 The budgets table upserts ONE row per (user, category) in place, so
 budget_history is the only record of past amounts — history can't be

@@ -13,8 +13,8 @@ from app.db import db_cursor
 def record_budget_change(cursor, user_id, category_id, amount):
     """Append to budget_history — the only record of past budget
     amounts, since the budgets row upserts in place. amount None = cleared.
-    Nothing reads the log yet; a future budget report will grade past months
-    against the amount actually in effect.
+    The budget report grades each past month against the amount in effect at
+    its end, read from this log (#36, blueprints/budgets.budgets_in_effect).
 
     Call BEFORE the upsert/delete, inside the same transaction, so the log
     can't drift from the table. Skips no-ops (re-saving the current amount,
