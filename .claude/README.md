@@ -76,5 +76,5 @@ echo '{}'                          | .claude/hooks/changelog-guard.sh ; echo "ex
 and stopped being a useful one in #339 — under the fix it exercises the fail-open path, which is
 worth keeping as the second line but proves nothing about whether the guard works.
 
-This script is a **twin** of the one in `material-list-import-tool`. A fix to the fail-open logic
+This script is a **twin** of the one in `orbit-ops`. A fix to the fail-open logic
 in one is a fix in the other.
