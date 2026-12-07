@@ -252,6 +252,10 @@ is not a reason. Two named extremes: a **docs sweep is one PR** however many iss
 
 **Prefer a feature flag / env-gate** (like `ai_enabled()`) over a long-lived branch.
 
+**No Claude Code attribution** in commits or PRs (#613): no `Co-Authored-By: Claude` trailer, no
+"Generated with Claude Code" footer. The committed `.claude/settings.json` turns Claude Code's
+default off (`attribution`), and `tests/test_no_attribution.py` holds it.
+
 **The "What's new" strip is a RELEASE step, not a per-commit step** — at release prep, replace the
 contents of the `.whatsnew` strip in `app/templates/dashboard.html`. Security/patch fixes and no-UI
 infrastructure are not feature blocks.

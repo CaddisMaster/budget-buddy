@@ -10,6 +10,10 @@ this project uses the `0.x` versioning scheme described in
 
 ### Changed
 
+- **Commits and pull requests no longer carry Claude Code attribution.** The
+  project's committed Claude Code settings turn it off, and `CLAUDE.md` states the
+  rule. No visible change. (#613)
+
 - **The budget report grades each month against the budget you had then.** It used
   to judge all six months against today's budget, so raising a budget in October
   regraded September against a number that didn't exist yet. Each month now uses the
