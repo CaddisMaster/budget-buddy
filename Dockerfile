@@ -19,7 +19,7 @@
 # with no Debian security rebuilds, until 3.16 existed, and nothing would
 # say so. A patch tag changes name at every Python patch, and a tag change
 # is never suppressed.
-FROM python:3.15.2-slim@sha256:8c13a3f37a6a5b71498228e902c4b9f51c1f7900d49fabf71f9a650c6120e0d0 AS base
+FROM python:3.15.2-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS base
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
