@@ -5,21 +5,16 @@
 
 ## Current Status
 
-▶️ **NEXT SESSION:** **#622 first**: `infra/test.sh` can't build its venv on the VM since #611 put
-`ansible-core` at 2.22, which needs Python 3.13 (the VM has 3.12). Pin back to 2.21 and copy droplet-infra
-#16's Dependabot ignore. Prod runs **`0.14.0`** (shipped 2026-11-05: Python 3.15.2, Redis 8.10.3, `anthropic`
-2.3, `python-dateutil` 4.0.0). **On `main`, NOT deployed:** #599 (runbook only), #601 and #603 (the
-pre-deploy dump), and the 2026-11-16 and 2026-11-30 Dependabot rounds (gunicorn **27**, pypdf **7**,
-`anthropic` 2.14, Redis client 8.2, below). Those two take effect at the next release's run, because the workflow comes from the
-tag, so **check that log still shows `backup ok` at about 50 KB**. Nothing needs a release yet.
-⏳ **Sean to try in production:** Ask or a month read, the first real production run of `anthropic` 2.3,
-which `/healthz` can't show, and whether the push arrived and landed on the strip. **No issue is ready
-to pick up:** #499 (scan, SBOM, signing) needs a per-platform scan matrix, and its comment's gate on
-fixable CRITICALs is the lesson of 2026-11-04; #500 (Postgres) waits for Sean to pick a date, and **#36**
-stays date-parked until about December. **Sean's calls, 2026-11-05: DigitalOcean's backups stay off for
-now, and the rebuild rehearsal is "a later date"**, with no issue and no date. Don't propose either as
+▶️ **NEXT SESSION:** nothing is queued. Prod runs **`0.15.0`** (shipped 2026-12-07), and `main` matches it
+apart from this record. **No issue is ready to pick up:** #499 (scan, SBOM, signing) needs a per-platform
+scan matrix, and its comment's gate on fixable CRITICALs is the lesson of 2026-11-04; #500 (Postgres)
+waits for Sean to pick a date. Milestone `0.16.0` is open and empty. **No Dependabot PRs are open**
+(2026-12-07). Since #622 the `/` pip entry excludes `infra/**`, and `/infra` ignores `ansible-core >=2.22`
+until the VM's and the Mac's Python move past 3.12. **Sean's calls, 2026-11-05: DigitalOcean's backups stay
+off for now, and the rebuild rehearsal is "a later date"**, with no issue and no date. Don't propose either as
 next work, but the off-server copy is still only the VM, and RUNBOOK §8 has still never been run.
-**No Dependabot PRs are open** (2026-11-30); expect pypdf 7.1.1 → 7.2.0 next Monday.
+⏳ **Sean to look at on his phone:** the 0.15.0 strip, the report's `*` markers, a card check-in with a bare
+number. `anthropic` 2.17 was checked against the real API on the dev stack only.
 ⚠️ **pytest is held at 9.1.1 (#588)** until an xdist release after 3.8.0: then remove the pin's comment and
 the ignore in `.github/dependabot.yml`, and let `test_xdist_grouping.py` decide. The 26.04 rebuild has no
 issue and no date, and its base now belongs to `droplet-infra`.
@@ -37,6 +32,33 @@ required status check** (re-checked 2026-10-23). **Before a batch of LXD runs, w
 on his Mac, and each run is about 5 minutes of load. **Cross-project items (Sean's call, 2026-10-30):**
 an action another repo must take is a `cross-repo` issue in **that** repo; a shared VM/droplet change
 is an entry in `personal-vault/infra/CHANGES.md`. No more handoff notes.
+
+### The 2026-12-07 session: two Dependabot rounds, #36 unparked, and 0.15.0 shipped
+
+| PR | Issue | |
+|---|---|---|
+| #627, #625, #626, #629, #636 | (Dependabot) | `claude-code-action` 1.0.294, the Python digest, Redis 8.12, infra `cryptography` 51, `anthropic` 2.17 / pypdf 7.2.0 / resend |
+| #635 | #622 | `ansible-core` held at 2.21.7, `/` excludes `infra/**` |
+| #632 | #36 | the budget report grades each month against the budget in effect at its end |
+| #637 | #613 | Claude Code attribution off in `.claude/settings.json` |
+| #638 | #610 | a credit-card check-in takes the amount owed |
+| #640 | #639 | cut `0.15.0` |
+| this PR | this issue | this record |
+
+- ✅ **`0.15.0` shipped** (release run 47841864364): the first run of #601/#603 printed `backup ok … (60549 bytes)`,
+  `running version 0.15.0 (matches 0.15.0)`, `db` `Up 4 weeks`, only redis/web/worker recreated, `/healthz` 200,
+  announced to 3 devices. Milestone `0.15.0` closed with 14 issues, and `0.16.0` is open.
+- **#36's fallback was changed in the issue** (Sean's call): a month with no `budget_history` row on or before its
+  end is NOT graded. Migration 22 seeded a row per budget at its `created_at`, so no row means no budget then.
+  The issue's original "fall back to today's amount" would have graded a month against a budget that didn't exist.
+- 🛑 **Dependabot's `/` entry scanned `infra/`**, which is how #611 got `ansible-core` 2.22 past the `/infra` rules.
+  Merging #629 then made Dependabot close and regroup the open PRs twice (#628 → #634 → #636).
+- ⚠️ **Under strict protection a behind PR can read `BLOCKED`, not `BEHIND`.** Ask the compare API's `behind_by`.
+- **#610's `+450` escape hatch was dropped**: `<input type="number">` submits `+450` as empty.
+- **#613:** this session added the attribution lines to #632 and #635 (and their squash commits) before reading
+  the issue, which is why it's a setting now rather than a rule.
+- **Sean's production data was reconciled** from his bank exports, as on 2026-10-25, and the SQL was relayed to a
+  Claude session on the Mac over Remote Control. The method is in the maintainer's local notes, not here.
 
 ### The 2026-11-30 session: a Dependabot round, and a pypdf test that named itself by random bytes
 
