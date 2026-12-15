@@ -322,7 +322,7 @@ standing decisions are in [`docs/status.md`](docs/status.md) (older sessions in
 `docs/status-archive.md`). ⚠️ **It lags `main` by construction** — reconcile against `git log`
 and `gh issue list` at the start of every session.
 
-- ✅ **Prod runs `0.15.0`, shipped 2026-12-07**, and `main` matches it. ⚠️ **pytest is held at 9.1.1
+- ✅ **Prod runs `0.15.0`, shipped 2026-12-07**, and `main` is ahead only by Dependabot bumps (#645, #646). ⚠️ **pytest is held at 9.1.1
   (#588)** until an xdist release after 3.8.0. **NEXT UP** is in `docs/status.md`; no issue is ready.
   ⏳ **Not yet checked by Sean:** the 0.15.0 strip and card check-in on his phone, his real Discover
   export through the import **in production**, a real phone screenshot, a multi-page PDF, and #437 on his phone.
