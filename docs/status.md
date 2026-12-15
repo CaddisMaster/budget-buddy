@@ -5,11 +5,13 @@
 
 ## Current Status
 
-▶️ **NEXT SESSION:** nothing is queued. Prod runs **`0.15.0`** (shipped 2026-12-07), and `main` matches it
-apart from this record. **No issue is ready to pick up:** #499 (scan, SBOM, signing) needs a per-platform
+▶️ **NEXT SESSION:** nothing is queued. Prod runs **`0.15.0`** (shipped 2026-12-07). **`main` is ahead of it by
+two Dependabot bumps (2026-12-15), and neither needs a release on its own:** #646 (`anthropic` 2.20, pypdf 7.3.1,
+resend 2.57.1, ruff 0.17.7) and #645 (`claude-code-action` 1.0.296, CI only). ⚠️ **`anthropic` 2.20 has passed
+only the stubbed suite**, not a real API call: try one AI feature on the dev stack or after the next deploy. **No issue is ready to pick up:** #499 (scan, SBOM, signing) needs a per-platform
 scan matrix, and its comment's gate on fixable CRITICALs is the lesson of 2026-11-04; #500 (Postgres)
 waits for Sean to pick a date. Milestone `0.16.0` is open and empty. **No Dependabot PRs are open**
-(2026-12-07). Since #622 the `/` pip entry excludes `infra/**`, and `/infra` ignores `ansible-core >=2.22`
+(2026-12-15). Since #622 the `/` pip entry excludes `infra/**`, and `/infra` ignores `ansible-core >=2.22`
 until the VM's and the Mac's Python move past 3.12. **Sean's calls, 2026-11-05: DigitalOcean's backups stay
 off for now, and the rebuild rehearsal is "a later date"**, with no issue and no date. Don't propose either as
 next work, but the off-server copy is still only the VM, and RUNBOOK §8 has still never been run.
@@ -32,6 +34,18 @@ required status check** (re-checked 2026-10-23). **Before a batch of LXD runs, w
 on his Mac, and each run is about 5 minutes of load. **Cross-project items (Sean's call, 2026-10-30):**
 an action another repo must take is a `cross-repo` issue in **that** repo; a shared VM/droplet change
 is an entry in `personal-vault/infra/CHANGES.md`. No more handoff notes.
+
+### The 2026-12-15 session: one Dependabot round
+
+| PR | Issue | |
+|---|---|---|
+| #646, #645 | (Dependabot) | `anthropic` 2.20 / pypdf 7.3.1 / resend 2.57.1 / ruff 0.17.7; `claude-code-action` 1.0.296 |
+| this PR | #647 | this record |
+
+- Merged one at a time under strict protection: #646 first, then `gh pr update-branch 645`, its checks, the merge.
+  `main` was green after each. No release note mentioned a break; pypdf 7.3's one deprecation
+  (`ViewerPreferences.PRINT_SCALING`) is nothing we call.
+- The rebuilt dev `web` serves the new versions, and `./test.sh` passed on `main` (all scenarios, no failures).
 
 ### The 2026-12-07 session: two Dependabot rounds, #36 unparked, and 0.15.0 shipped
 
