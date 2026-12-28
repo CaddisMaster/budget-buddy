@@ -8,11 +8,27 @@ this project uses the `0.x` versioning scheme described in
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
 ### Changed
 
 - **The test suite runs on pytest 9.2.0.** It was held at 9.1.1 because 9.2.0 broke
   the grouping that keeps some tests on one worker, which pytest-xdist 3.9.0 fixes.
   Dependabot offers new pytest versions again. No visible change. (#653)
+- **Dependency updates since 0.15.0.** The Anthropic SDK 2.25 (checked against the
+  real API before release: Ask and the month read both work), resend 2.61.2,
+  APScheduler 3.11.4, the Redis client 8.2.1, and ruff and the triage action for
+  development. No visible change. (#645, #646, #649, #652)
+
+### Security
+
+- **Python 3.15.3 and Redis 8.12.2.** Python's update fixes a buffer overflow, memory
+  growth on stalled TLS connections and flaws in its bundled XML parser. Redis's
+  fixes are in features the app doesn't use, and its port isn't published. (#655, #656)
+- **pypdf 7.4.2**, which puts tighter limits on the memory a crafted PDF can use. It
+  opens every PDF statement you upload. (#646, #652)
+- **PyYAML 6.0.5** for the server tooling, which fixes CVE-2026-142207. It isn't in
+  the app. (#651)
 
 ## [0.15.0] - 2026-12-07
 
@@ -2128,7 +2144,8 @@ lineage, most recent first:
 - **v9.0** — conversational transaction entry (first AI feature)
 - **v1–v8** — core CRUD and deployment, UI overhaul, multi-user authentication, blueprints and pytest, ownership guards, transfers and goals, smart budgets, HTMX inline CRUD and CI
 
-[Unreleased]: https://github.com/CaddisMaster/budget-buddy/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/CaddisMaster/budget-buddy/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/CaddisMaster/budget-buddy/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/CaddisMaster/budget-buddy/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/CaddisMaster/budget-buddy/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/CaddisMaster/budget-buddy/compare/v0.13.0...v0.13.1
