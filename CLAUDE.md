@@ -323,12 +323,12 @@ standing decisions are in [`docs/status.md`](docs/status.md) (older sessions in
 and `gh issue list` at the start of every session.
 
 - ✅ **Prod runs `0.15.0`, shipped 2026-12-07**, and `main` is ahead only by dependency
-  bumps, none of which needs a release on its own. **NEXT UP** is in `docs/status.md`; no issue is ready.
+  bumps, some of them security fixes, which `0.15.1` is being cut to ship. **NEXT UP** is in `docs/status.md`; no issue is ready.
   ⏳ **Not yet checked by Sean:** the 0.15.0 strip and card check-in on his phone, his real Discover
   export through the import **in production**, a real phone screenshot, a multi-page PDF, and #437 on his phone.
   ⚠️ The Droplet's banner says `System restart required`; a reboot takes Orbit Ops down too.
   **DigitalOcean's backups and the rebuild rehearsal are deferred** (Sean, 2026-11-05)
-- **The open milestone is `0.16.0`.** Exactly one is open at a time; create the next one and move
+- **The open milestone is `0.15.1`.** Exactly one is open at a time; create the next one and move
   open items **before** closing it on ship day. The full rule and its traps are in
   `docs/status.md` §Milestone convention
 - 🖥️ **The server's shared layer is in `CaddisMaster/droplet-infra`** (#576): the host role, Terraform,
