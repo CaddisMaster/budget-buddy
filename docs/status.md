@@ -5,18 +5,17 @@
 
 ## Current Status
 
-▶️ **NEXT SESSION:** nothing is queued. Prod runs **`0.15.0`** (shipped 2026-12-07). **`main` is ahead of it by
-two Dependabot bumps (2026-12-15), and neither needs a release on its own:** #646 (`anthropic` 2.20, pypdf 7.3.1,
-resend 2.57.1, ruff 0.17.7) and #645 (`claude-code-action` 1.0.296, CI only). ⚠️ **`anthropic` 2.20 has passed
-only the stubbed suite**, not a real API call: try one AI feature on the dev stack or after the next deploy. **No issue is ready to pick up:** #499 (scan, SBOM, signing) needs a per-platform
+▶️ **NEXT SESSION:** nothing is queued. Prod runs **`0.15.1`** (shipped 2026-12-28), a security patch, and `main`
+is ahead of it only by this record. `anthropic` 2.25 was checked against the real API on the dev stack
+(Ask and the month read), not in production. **No issue is ready to pick up:** #499 (scan, SBOM, signing) needs a per-platform
 scan matrix, and its comment's gate on fixable CRITICALs is the lesson of 2026-11-04; #500 (Postgres)
 waits for Sean to pick a date. Milestone `0.16.0` is open and empty. **No Dependabot PRs are open**
-(2026-12-15). Since #622 the `/` pip entry excludes `infra/**`, and `/infra` ignores `ansible-core >=2.22`
+(2026-12-28). Since #622 the `/` pip entry excludes `infra/**`, and `/infra` ignores `ansible-core >=2.22`
 until the VM's and the Mac's Python move past 3.12. **Sean's calls, 2026-11-05: DigitalOcean's backups stay
 off for now, and the rebuild rehearsal is "a later date"**, with no issue and no date. Don't propose either as
 next work, but the off-server copy is still only the VM, and RUNBOOK §8 has still never been run.
-⏳ **Sean to look at on his phone:** the 0.15.0 strip, the report's `*` markers, a card check-in with a bare
-number. `anthropic` 2.17 was checked against the real API on the dev stack only.
+⏳ **Sean to look at on his phone:** the 0.15.1 strip, the report's `*` markers, a card check-in with a bare
+number.
 ✅ **The pytest hold (#588) is lifted (#653, 2026-12-28)**: pytest 9.2.0 with xdist 3.9.0. The 26.04 rebuild has no
 issue and no date, and its base now belongs to `droplet-infra`.
 
@@ -33,6 +32,30 @@ required status check** (re-checked 2026-10-23). **Before a batch of LXD runs, w
 on his Mac, and each run is about 5 minutes of load. **Cross-project items (Sean's call, 2026-10-30):**
 an action another repo must take is a `cross-repo` issue in **that** repo; a shared VM/droplet change
 is an entry in `personal-vault/infra/CHANGES.md`. No more handoff notes.
+
+### The 2026-12-28 session: five Dependabot PRs, the pytest hold lifted, and 0.15.1 shipped
+
+| PR | Issue | |
+|---|---|---|
+| #651, #649, #652 | (Dependabot) | infra PyYAML 6.0.5; `claude-code-action` 1.0.298; `anthropic` 2.25 / pypdf 7.4.2 / resend 2.61.2 / xdist 3.9.0 |
+| #654 | #653 | pytest 9.2.0, and the Dependabot ignore removed |
+| #656, #655 | (Dependabot) | Redis 8.12.2, Python 3.15.3: both carry security fixes |
+| #658 | #657 | cut `0.15.1` |
+| this PR | #659 | this record |
+
+- ✅ **`0.15.1` shipped** (release run 52321280828): `backup ok … (66081 bytes)`, web and worker both report
+  `0.15.1`, `db` still `Up 7 weeks`, only redis/web/worker recreated, `/healthz` 200, announced to 4 devices.
+- ✅ **The pytest hold (#588) is over.** With xdist 3.9.0 the full suite passed 10 of 10 runs and all 133 sweep
+  tests ran on one worker. `test_xdist_grouping.py` still fails on xdist 3.8.0, so the guard works.
+- **Editing `dependabot.yml` made Dependabot open #655 and #656 within a minute** of #654 merging (they're on the
+  monthly schedule). Expect a config change to bring new PRs.
+- **The SDK bump was tested past the mocks.** The built production image ran the real `anthropic` and `resend`
+  packages against an offline stub server, through every structured-output model and both tool-use seams.
+  Then one real Ask and one real month read on the dev stack.
+- ⚠️ **My first rate-limit check proved nothing:** every POST was a 400 for a missing CSRF token, before the
+  limiter. With a token, ten attempts passed and then 429. Look for the 429, not for the absence of errors.
+- **A patch release renames the open milestone.** `0.16.0` became `0.15.1`, because it held what was shipping,
+  and a new `0.16.0` was opened on ship day.
 
 ### The 2026-12-15 session: one Dependabot round
 
