@@ -166,7 +166,7 @@ jobs:
       # TRIAGE — the default path. Runs for `bug` and for anything unlabelled.
       - name: Triage a reported defect
         if: steps.target.outputs.mode == 'triage'
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           # Authenticates against the Claude subscription rather than metered API
           # credits. Generated locally with `claude setup-token`. NOTE: this draws
@@ -238,7 +238,7 @@ jobs:
       # so the job is to pin the idea down, NOT to invent the missing half of it.
       - name: Specify a feature request
         if: steps.target.outputs.mode == 'specify'
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Same allowlist and cap as the triage step above — read the note there
