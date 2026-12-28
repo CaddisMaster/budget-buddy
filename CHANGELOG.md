@@ -8,6 +8,12 @@ this project uses the `0.x` versioning scheme described in
 
 ## [Unreleased]
 
+### Changed
+
+- **The test suite runs on pytest 9.2.0.** It was held at 9.1.1 because 9.2.0 broke
+  the grouping that keeps some tests on one worker, which pytest-xdist 3.9.0 fixes.
+  Dependabot offers new pytest versions again. No visible change. (#653)
+
 ## [0.15.0] - 2026-12-07
 
 ### Changed

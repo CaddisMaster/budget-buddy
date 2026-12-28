@@ -4,10 +4,7 @@
 # the suite on the Python that actually ships.
 #
 # Not in requirements.txt on purpose — none of this belongs in production.
-# ⚠️ Held at 9.1.1 (#588): 9.2.0 silently breaks xdist 3.8.0's --dist loadgroup.
-# Lift it, and the ignore in .github/dependabot.yml, once an xdist release after
-# 3.8.0 is in. tests/test_xdist_grouping.py fails if grouping stops working.
-pytest==9.1.1
+pytest==9.2.0
 # Parallel test runs. Safe only because tests/conftest.py derives its TEST_PREFIX
 # from PYTEST_XDIST_WORKER — every worker owns its own database rows. Read the
 # note there before changing how test users are named.

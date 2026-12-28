@@ -17,8 +17,7 @@ off for now, and the rebuild rehearsal is "a later date"**, with no issue and no
 next work, but the off-server copy is still only the VM, and RUNBOOK §8 has still never been run.
 ⏳ **Sean to look at on his phone:** the 0.15.0 strip, the report's `*` markers, a card check-in with a bare
 number. `anthropic` 2.17 was checked against the real API on the dev stack only.
-⚠️ **pytest is held at 9.1.1 (#588)** until an xdist release after 3.8.0: then remove the pin's comment and
-the ignore in `.github/dependabot.yml`, and let `test_xdist_grouping.py` decide. The 26.04 rebuild has no
+✅ **The pytest hold (#588) is lifted (#653, 2026-12-28)**: pytest 9.2.0 with xdist 3.9.0. The 26.04 rebuild has no
 issue and no date, and its base now belongs to `droplet-infra`.
 
 ⏳ **Still to observe, nothing to build:** **Sunday 2026-11-08's digest arrives once**, which is #483's
